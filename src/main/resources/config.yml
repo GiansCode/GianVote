@@ -1,0 +1,97 @@
+# ============================================================================
+#  GianVote configuration
+#  - All player facing text lives in messages.yml.
+#  - Every string supports MiniMessage (https://docs.advntr.dev/minimessage/)
+#    and legacy '&' / '&#RRGGBB' colour codes.
+# ============================================================================
+
+storage:
+  # FLATFILE (a local votes.yml) or SQL (MySQL / MariaDB).
+  # SQL libraries are only downloaded when this is set to SQL.
+  type: FLATFILE
+  # How often, in seconds, the in-memory cache is flushed to disk/database.
+  # Data is also flushed on player quit and on shutdown, so nothing is lost.
+  save-interval-seconds: 300
+  sql:
+    host: localhost
+    port: 3306
+    database: gianvote
+    username: root
+    password: ''
+    use-ssl: false
+    pool-size: 8
+    table-prefix: 'gianvote_'
+
+# ----------------------------------------------------------------------------
+# Vote rewards: weighted, permission based hierarchy.
+#   * A tier with an empty permission is a default tier granted to everyone.
+#   * Among the permission tiers a player qualifies for, only the highest
+#     weight tier is granted (set stack-rewards to true to grant them all).
+# Placeholders usable in every reward action:
+#   %player% %uuid% %service% %address% %timestamp% %votes%
+#   Per party (see parties.yml): %vote_party_<id>_current% %vote_party_<id>_needed%
+#     %vote_party_<id>_remaining% %vote_party_<id>_name%
+#   The id-less %vote_party_current% (etc.) refer to the first party in parties.yml.
+# ----------------------------------------------------------------------------
+vote-rewards:
+  stack-rewards: false
+  tiers:
+    default:
+      weight: 0
+      permission: ''
+      rewards:
+        - '[CONSOLE] eco give %player% 100'
+        - '[MESSAGE] <green>Thanks for voting on <white>%service%</white>! You now have <white>%votes%</white> votes.'
+        - '[BROADCAST] <gray>%player% <green>voted! <gray>(<white>%vote_party_current%</white>/<white>%vote_party_needed%</white> until a vote party)'
+        - '[SOUND] entity.player.levelup;1;1'
+    vip:
+      weight: 10
+      permission: 'gianvote.reward.vip'
+      rewards:
+        - '[CONSOLE] eco give %player% 250'
+        - '[MESSAGE] <gold>VIP vote bonus applied!'
+
+# ----------------------------------------------------------------------------
+# Bonus rewards roll alongside the vote reward. A random number of distinct
+# bonus reward groups (between min-amount and max-amount) is granted per vote.
+# ----------------------------------------------------------------------------
+bonus-rewards:
+  enabled: true
+  min-amount: 1
+  max-amount: 2
+  rewards:
+    diamond:
+      - '[CONSOLE] give %player% diamond 1'
+      - '[MESSAGE] <aqua>Bonus: <white>a diamond!'
+    crate-key:
+      - '[CHANCE=25] [CONSOLE] crates givekey %player% vote 1'
+      - '[MESSAGE] <light_purple>Bonus: <white>a vote crate key!'
+
+# ----------------------------------------------------------------------------
+# Optional /vote command. When register is true a top-level /vote command is
+# added that runs the actions below for the sender (e.g. to show vote links).
+#   * needs-permission: when true, requires the gianvote.command.vote permission.
+# Placeholders: %player% %uuid% %votes% and the vote party placeholders
+#   (%vote_party_<id>_current% etc.; see parties.yml).
+# ----------------------------------------------------------------------------
+vote-command:
+  register: true
+  needs-permission: false
+  actions:
+    - '[MESSAGE] <green>Vote for the server to earn rewards:'
+    - '[MESSAGE] <gray>» <white>https://your-vote-link.com'
+
+# ----------------------------------------------------------------------------
+# Vote parties are defined in parties.yml. You can configure any number of
+# parties, each with its own votes-needed threshold ("interval"), boss and
+# rewards. Force-start any of them with /gianvote voteparty start <party>.
+# ----------------------------------------------------------------------------
+
+# Leaderboards for most votes, most bosses killed and most damage done.
+# Values are cached and rebuilt on the interval below so commands and PlaceholderAPI
+# placeholders never touch storage on the calling thread.
+leaderboard:
+  # How many entries each leaderboard keeps (also the highest position exposed to PlaceholderAPI).
+  size: 10
+  # How often the cached leaderboards are rebuilt from storage, in seconds.
+  refresh-seconds: 120

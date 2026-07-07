@@ -1,0 +1,175 @@
+# ============================================================================
+#  GianVote - vote parties
+#  Define any number of parties below. Each one keeps its own progress counter
+#  and fires (then resets that counter) when it reaches its own votes-needed
+#  threshold, so different tiers trigger at different amounts of votes.
+#
+#  Every enabled party advances by one on each incoming vote. Parties run
+#  independently, so more than one can be active at the same time.
+#
+#  Force-start any party (ignores the enabled flag):
+#    /gianvote voteparty start <party> [reset]
+#  Other admin commands:
+#    /gianvote voteparty list
+#    /gianvote voteparty setspawn <party>
+#    /gianvote voteparty set <party> <count>
+#
+#  Placeholders (PlaceholderAPI): %gianvote_voteparty_<party>_current%,
+#    _needed, _remaining, _running, _name. The id-less %gianvote_voteparty_*%
+#    placeholders resolve to the first party defined here.
+#
+#  Boss rewards (under vote-boss.rewards):
+#    killer       - granted to the player who lands the final blow
+#    most-damage  - granted by damage rank (1 = most, 2 = second, etc.)
+#    everyone-else - chance-based groups for everyone else who dealt damage
+#                    (players who did not already receive killer/most-damage)
+#
+#  All text supports MiniMessage and legacy '&' / '&#RRGGBB' colour codes.
+# ============================================================================
+
+parties:
+
+  # --------------------------------------------------------------------------
+  # Silver tier - the entry-level party.
+  # --------------------------------------------------------------------------
+  silver:
+    enabled: true
+    # Friendly name used in messages and the %party% placeholder.
+    display-name: '<gradient:#b8b8b8:#ffffff><bold>Silver Vote Party</bold></gradient>'
+    # Votes required before this party fires.
+    votes-needed: 100
+    # Seconds of announced countdown before the party actually starts.
+    countdown-seconds: 10
+    vote-boss:
+      # Hologram shown above the boss's head (multiple lines supported).
+      # <rainbow> is animated automatically and the boss is set to glow.
+      # Placeholders: %current_health% %max_health% %max_damage% %top_damager%
+      name:
+        - '<gradient:#b8b8b8:#ffffff><bold>Silver Boss</bold></gradient>'
+        - '<gray>Health: <white>%current_health%</white><gray>/<white>%max_health%</white>'
+        - '<rainbow>Hit me!</rainbow>'
+      mob:
+        # Vanilla entity used when MythicMobs is absent or mythic-mobs is 'null'.
+        vanilla: 'RAVAGER'
+        # If MythicMobs is installed and this is not 'null', spawn this mob instead.
+        mythic-mobs: 'null'
+        health: 100.0
+      # Boss bar shown to players during the fight. Its progress mirrors the
+      # boss health; the title is rendered per-player so player-specific
+      # placeholders resolve for each viewer.
+      # Placeholders: %current_health% %max_health% %max_damage% %top_damager%
+      #               %your_damage% %your_rank% (player specific)
+      boss-bar:
+        enabled: true
+        title: '<white><bold>SILVER BOSS</bold></white> <dark_gray>| <gray>HP: <white>%current_health%</white>/<white>%max_health%</white> <dark_gray>| <gray>Your damage: <white>%your_damage%</white>'
+        # Colours: PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
+        color: 'WHITE'
+        # Overlays: PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20
+        overlay: 'NOTCHED_10'
+      rewards:
+        # Granted to the player who lands the killing blow.
+        killer:
+          - '[CONSOLE] eco give %killer% 1000'
+          - '[MESSAGE] <gold>You landed the final blow on the %party%<gold>!'
+        # Granted by damage ranking: 1 = most damage dealt, 2 = second most, etc.
+        most-damage:
+          '1':
+            - '[CONSOLE] eco give %player% 750'
+          '2':
+            - '[CONSOLE] eco give %player% 500'
+          '3':
+            - '[CONSOLE] eco give %player% 250'
+        # Granted to everyone else who dealt damage but did not receive a killer or
+        # most-damage reward. Each group is rolled independently per eligible player.
+        everyone-else:
+          consolation:
+            chance: 50
+            rewards:
+              - '[CONSOLE] eco give %player% 100'
+              - '[MESSAGE] <gray>Consolation prize for helping take down the %party%<gray>!'
+          bonus-key:
+            chance: 10
+            rewards:
+              - '[CONSOLE] crates givekey %player% vote 1'
+              - '[MESSAGE] <light_purple>Lucky bonus: <white>a vote crate key!'
+
+  # --------------------------------------------------------------------------
+  # Gold tier - a tougher party with better rewards.
+  # --------------------------------------------------------------------------
+  gold:
+    enabled: true
+    display-name: '<gradient:#ffd700:#ffaa00><bold>Gold Vote Party</bold></gradient>'
+    votes-needed: 300
+    countdown-seconds: 20
+    vote-boss:
+      name:
+        - '<gradient:#ffd700:#ffaa00><bold>Gold Boss</bold></gradient>'
+        - '<gray>Health: <gold>%current_health%</gold><gray>/<gold>%max_health%</gold>'
+        - '<rainbow>Hit me!</rainbow>'
+      mob:
+        vanilla: 'IRON_GOLEM'
+        mythic-mobs: 'null'
+        health: 300.0
+      boss-bar:
+        enabled: true
+        title: '<gold><bold>GOLD BOSS</bold></gold> <dark_gray>| <gray>HP: <white>%current_health%</white>/<white>%max_health%</white> <dark_gray>| <gray>Your damage: <white>%your_damage%</white>'
+        color: 'YELLOW'
+        overlay: 'NOTCHED_12'
+      rewards:
+        killer:
+          - '[CONSOLE] eco give %killer% 3000'
+          - '[MESSAGE] <gold>You landed the final blow on the %party%<gold>!'
+        most-damage:
+          '1':
+            - '[CONSOLE] eco give %player% 2000'
+          '2':
+            - '[CONSOLE] eco give %player% 1250'
+          '3':
+            - '[CONSOLE] eco give %player% 750'
+        everyone-else:
+          participation:
+            chance: 60
+            rewards:
+              - '[CONSOLE] eco give %player% 250'
+              - '[MESSAGE] <gray>Thanks for joining the %party%<gray>!'
+
+  # --------------------------------------------------------------------------
+  # Diamond tier - the rare, elite party with the biggest rewards.
+  # --------------------------------------------------------------------------
+  diamond:
+    enabled: true
+    display-name: '<gradient:#00e5ff:#00a2ff><bold>Diamond Vote Party</bold></gradient>'
+    votes-needed: 750
+    countdown-seconds: 30
+    vote-boss:
+      name:
+        - '<gradient:#00e5ff:#00a2ff><bold>Diamond Boss</bold></gradient>'
+        - '<gray>Health: <aqua>%current_health%</aqua><gray>/<aqua>%max_health%</aqua>'
+        - '<rainbow>Defeat me for glory!</rainbow>'
+      mob:
+        vanilla: 'WARDEN'
+        mythic-mobs: 'null'
+        health: 750.0
+      boss-bar:
+        enabled: true
+        title: '<aqua><bold>DIAMOND BOSS</bold></aqua> <dark_gray>| <gray>HP: <white>%current_health%</white>/<white>%max_health%</white> <dark_gray>| <gray>Your damage: <white>%your_damage%</white>'
+        color: 'BLUE'
+        overlay: 'NOTCHED_20'
+      rewards:
+        killer:
+          - '[CONSOLE] eco give %killer% 7500'
+          - '[MESSAGE] <gold>You landed the final blow on the %party%<gold>!'
+        most-damage:
+          '1':
+            - '[CONSOLE] eco give %player% 5000'
+            - '[CONSOLE] crates givekey %player% legendary 1'
+          '2':
+            - '[CONSOLE] eco give %player% 3000'
+          '3':
+            - '[CONSOLE] eco give %player% 2000'
+        everyone-else:
+          example:
+            chance: 50
+            rewards:
+              - '[CONSOLE] eco give %player% 500'
+              - '[MESSAGE] <aqua>You helped defeat the %party%<aqua>!'

@@ -1,0 +1,47 @@
+name: GianVote
+version: '${version}'
+main: gg.gianluca.gianvote.GianVotePlugin
+loader: gg.gianluca.gianvote.GianVoteLoader
+api-version: '26.1'
+description: Vote rewards, bonus rewards and a vote party boss, powered by NuVotifier.
+authors:
+  - Gianluca
+dependencies:
+  server:
+    Votifier:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    MythicMobs:
+      load: BEFORE
+      required: false
+      join-classpath: true
+permissions:
+  gianvote.command.votes:
+    description: View your own vote total.
+    default: true
+  gianvote.command.votes.others:
+    description: View another player's vote total.
+    default: op
+  gianvote.command.voteparty:
+    description: Manage the vote party.
+    default: op
+  gianvote.command.reload:
+    description: Reload the configuration.
+    default: op
+  gianvote.command.testvote:
+    description: Simulate an incoming vote.
+    default: op
+  gianvote.command.leaderboard:
+    description: View the vote leaderboards.
+    default: true
+  gianvote.command.vote:
+    description: Use the /vote command (only enforced when needs-permission is true).
+    default: true
+  gianvote.reward.vip:
+    description: Grants the example VIP vote reward tier.
+    default: false

@@ -1,0 +1,40 @@
+# All messages support MiniMessage and legacy colour codes.
+# %prefix% is replaced with the prefix below in every message.
+prefix: '<gradient:#00ff87:#60efff><bold>GianVote</bold></gradient> <dark_gray>» <gray>'
+
+usage: '%prefix%<gray>Running <white>GianVote v%version%</white>. Sub-commands: <white>votes, voteparty, leaderboard, reload, testvote</white>.'
+no-permission: '%prefix%<red>You do not have permission to do that.'
+player-only: '%prefix%<red>Only players can run this command.'
+unknown-player: '%prefix%<red>That player could not be found.'
+reloaded: '%prefix%<green>Configuration reloaded.'
+
+votes-self: '%prefix%<gray>You have <white>%votes%</white> votes.'
+votes-other: '%prefix%<gray><white>%target%</white> has <white>%votes%</white> votes.'
+test-vote: '%prefix%<gray>Simulated a vote for <white>%player%</white> from <white>%service%</white>.'
+
+# %party% resolves to a party's display-name (from parties.yml).
+vote-party:
+  none: '%prefix%<red>No vote parties are configured in parties.yml.'
+  unknown: '%prefix%<red>No vote party with id <white>%party%</white> exists.'
+  list-header: '%prefix%<gray>Vote parties:'
+  list-entry: '<dark_gray>» %party% <dark_gray>(<white>%party_id%</white>)<gray>: <white>%vote_party_current%</white>/<white>%vote_party_needed%</white> <dark_gray>| running: <white>%running%</white>'
+  spawn-set: '%prefix%<green>Boss spawn for %party% <green>set to your location.'
+  spawn-missing: '%prefix%<red>No boss spawn is set for %party%<red>. Use <white>/gianvote voteparty setspawn <id></white> first.'
+  started: '%prefix%<green>%party% <green>has been started manually.'
+  progress-set: '%prefix%<green>%party% <green>progress set to <white>%vote_party_current%</white>/<white>%vote_party_needed%</white>.'
+  already-running: '%prefix%<red>%party% <red>is already running.'
+  countdown: '%prefix%<yellow>%party% <yellow>will begin in <white>%seconds%</white> second(s)!'
+  begun: '%prefix%<green><bold>%party% <green><bold>has begun!</bold> <yellow>Defeat the Vote Boss!'
+  # Sent individually to every player so per-player placeholders resolve.
+  ended:
+    - '%prefix%<green><bold>%party% <green><bold>is over!</bold>'
+    - '<gray>» Final blow: <white>%killer%</white>'
+    - '<gray>» Top damage: <white>%top_damager%</white> <dark_gray>(<red>%max_damage%</red><dark_gray>)'
+    - '<gray>» Your damage: <white>%your_damage%</white> <dark_gray>(<gray>rank <white>#%your_rank%</white><dark_gray>)'
+
+leaderboard:
+  header: '<dark_gray><st>        </st> <gradient:#00ff87:#60efff><bold>%type%</bold></gradient> <dark_gray><st>        </st>'
+  entry: '<gray>#<white>%position%</white> <dark_gray>» <white>%player%</white> <dark_gray>- <aqua>%value%</aqua>'
+  empty: '<gray>No entries yet.'
+  # Sent only to players; supports player-specific placeholders.
+  footer: '<dark_gray>» <gray>You are ranked <white>#%your_rank%</white> <gray>with <aqua>%your_value%</aqua><gray>.'

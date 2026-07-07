@@ -1,0 +1,58 @@
+plugins {
+  id 'java'
+}
+
+group = 'gg.gianluca'
+version = '1.0.0'
+
+java {
+  toolchain {
+    // Paper 26.1.x ships as Java 25 bytecode and requires consumers to target
+    // the same runtime, so we compile with (and against) Java 25.
+    languageVersion = JavaLanguageVersion.of(25)
+  }
+}
+
+repositories {
+  mavenCentral()
+  maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+  maven { url = 'https://jitpack.io' }
+  maven { url = 'https://repo.extendedclip.com/releases/' }
+}
+
+dependencies {
+  compileOnly 'io.papermc.paper:paper-api:26.1.2.build.72-stable'
+
+  // NuVotifier - we only need VotifierEvent (bukkit) + Vote (api) at compile time.
+  compileOnly('com.github.NuVotifier.NuVotifier:nuvotifier-bukkit:2.7.1') {
+    transitive = false
+  }
+  compileOnly('com.github.NuVotifier.NuVotifier:nuvotifier-api:2.7.1') {
+    transitive = false
+  }
+
+  // Soft dependencies used via compileOnly (guarded at runtime).
+  compileOnly('me.clip:placeholderapi:2.12.3') { transitive = false }
+
+  // SQL libraries are downloaded at runtime by GianVoteLoader ONLY when the
+  // server owner selects SQL storage, keeping the shipped jar tiny.
+  compileOnly 'com.zaxxer:HikariCP:5.1.0'
+  compileOnly 'com.mysql:mysql-connector-j:8.4.0'
+
+  // Maven resolver API for the runtime library loader (provided by the server).
+  compileOnly 'org.apache.maven.resolver:maven-resolver-api:1.9.20'
+}
+
+tasks.withType(JavaCompile).configureEach {
+  options.encoding = 'UTF-8'
+}
+
+processResources {
+  filesMatching('paper-plugin.yml') {
+    expand(version: project.version)
+  }
+}
+
+jar {
+  archiveFileName = "GianVote-${project.version}.jar"
+}
